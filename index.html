@@ -357,11 +357,19 @@
 
   <div id="screen-5" class="screen">
     <span class="badge">Misión Cumplida</span>
-Usa el código con precaución.
-El guardián acepta tu ofrenda. Toma, aquí tienes tu pista...
-📜 Pergamino Revelado
-"Dos patitos nadando van, uno detrás del otro sin mirar atrás. En la lotería me llaman así y después del veintiuno siempre vengo a ti. ¿Qué número soy?"
-⚠️ Guarda y ten muy presente esta respuesta... porque esto aún no termina y todavía falta.
+    <p>El guardián acepta tu ofrenda. Toma, aquí tienes tu pista...</p>
+
+    <div class="parchment">
+      <h2>📜 Pergamino Revelado</h2>
+      <p>"Dos patitos nadando van, uno detrás del otro sin mirar atrás. En la lotería me llaman así y después del veintiuno siempre vengo a ti. ¿Qué número soy?"</p>
+      <p class="warning-note">⚠️ Guarda y ten muy presente esta respuesta... porque esto aún no termina y todavía falta.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+    
+
 const PUZZLE_IMAGE = 'foto.jpg';
 function goToScreen(num) {
 document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -382,8 +390,8 @@ goToScreen(1);
 let tiles = new Array(9).fill(0).map((_, i) => i);
 let selectedTileIndex = null;
 function initPuzzle() {
-do {
-tiles.sort(() => Math.random() - 0.5);
+  do {
+    tiles.sort(() => Math.random() - 0.5);
 } while (isPuzzleSolved());
 renderPuzzle();
 }
