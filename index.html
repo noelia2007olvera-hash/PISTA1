@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archivo Confidencial: Luisana</title>
+  <link href="https://googleapis.com..." rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0a12;
+      --card: #161221;
+      --border: #3a2d54;
+      --accent: #9b6dff;
+      --accent-glow: rgba(155, 109, 255, 0.35);
+      --gold: #e2b857;
+      --text: #e8e3f2;
+      --muted: #9c92b0;
+      --danger: #e05263;
+      --success: #4cc38a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #1d162e 0%, var(--bg) 75%);
+      color: var(--text);
+      font-family: 'Lora', serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 20px var(--accent-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 14px auto;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      border-radius: 20px;
+    }
+
+    .screen { display: none; animation: fadeIn 0.5s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      margin: 10px 0;
+      background: linear-gradient(135deg, #2b2142, #1f1730);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn:hover, .btn:active {
+      background: var(--accent);
+      color: #0c0a12;
+      font-weight: bold;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .btn-gold {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold);
+      color: #161221;
+    }
+
+    .paths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .path-card {
+      background: #120e1c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .path-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .path-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+
+    .alert-box {
+      background: rgba(224, 82, 99, 0.15);
+      border: 1px solid var(--danger);
+      color: #ff9aa6;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+
+    .puzzle-board {
+      width: 246px;
+      height: 306px;
+      margin: 16px auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 3px;
+      background: #09070d;
+      padding: 3px;
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      background-size: 240px 300px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: transform 0.15s;
+    }
+
+    .tile.selected {
+      outline: 3px solid var(--gold);
+      transform: scale(0.95);
+      z-index: 2;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f0c17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input-box:focus { border-color: var(--accent); }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #0f0c17;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .ing-btn {
+      background: #1b1529;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Lora', serif;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .ing-btn:hover { border-color: var(--accent); }
+    .ing-btn.used {
+      opacity: 0.35;
+      pointer-events: none;
+      border-color: var(--success);
+    }
+
+    .cauldron {
+      background: #0d0a14;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 75px;
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+
+    .parchment {
+      background: linear-gradient(135deg, #f4e4bc 0%, #e3c98f 100%);
+      color: #2c1e11;
+      padding: 24px 20px;
+      border-radius: 8px;
+      border: 3px double #7a5229;
+      box-shadow: inset 0 0 30px rgba(122, 82, 41, 0.4), 0 8px 25px rgba(0,0,0,0.8);
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .parchment h2 {
+      color: #5c3614;
+      border-bottom: 1px solid #9c7244;
+      padding-bottom: 8px;
+    }
+
+    .parchment p {
+      color: #2c1e11;
+      font-weight: 600;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .warning-note {
+      background: #2c1e11;
+      color: #f4e4bc;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-style: normal !important;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="screen-0" class="screen active">
+    <span class="badge">Expediente Secreto</span>
+    <h1>El Umbral del Misterio</h1>
+    <p>Ante ti se abren dos senderos ocultos en la penumbra. Solo uno lleva a la verdad; el otro solo guarda burlas para los incautos.</p>
+    <p><strong>¿Qué camino eliges?</strong></p>
+
+    <div class="paths">
+      <div class="path-card" onclick="choosePath('wrong')">
+        <span class="path-icon">🕯️</span>
+        <strong>Sendero de la Sombra</strong>
+      </div>
+      <div class="path-card" onclick="choosePath('right')">
+        <span class="path-icon">🗝️</span>
+        <strong>Sendero del Eclipse</strong>
+      </div>
+    </div>
+
+    <div id="wrong-path-msg" class="alert-box">
+      😈 ¡Jajaja! ¿En serio elegiste ese? Por ahí no es, curiosa... Date la vuelta y regrésate antes de que te pierdas para siempre.
+    </div>
+  </div>
+
+  <div id="screen-1" class="screen">
+    <span class="badge">Acceso Concedido</span>
+    <h1>Bienvenida al Juego</h1>
+    <p>Este mensaje ha sido enviado aquí por <strong>tu novia</strong>.</p>
+    <p>Para descubrir lo que te espera en este mes, deberás superar <strong>tres pruebas</strong>. Si fallas o intentas engañar al sistema, los secretos permanecerán sellados.</p>
+    <button class="btn btn-gold" onclick="goToScreen(2)">Aceptar el Desafío</button>
+  </div>
+
+  <div id="screen-2" class="screen">
+    <span class="badge">Nivel 1 de 3</span>
+    <h2>La Prueba de la Memoria</h2>
+    <p>Si de verdad eres su novia, recordarás perfectamente este momento. Si no logras armar este recuerdo... significa que no la amas.</p>
+    <p style="font-size: 0.85rem; color: var(--muted);">(Toca una pieza y luego otra para intercambiarlas de lugar)</p>
+
+    <div id="puzzle-board" class="puzzle-board"></div>
+    <p id="puzzle-status" style="font-size: 0.9rem; color: var(--gold);"></p>
+  </div>
+
+  <div id="screen-3" class="screen">
+    <span class="badge">Nivel 2 de 3</span>
+    <h2>El Interrogatorio</h2>
+    <p style="font-size: 0.9rem;">Aún no confío en que seas realmente <strong>Luisana</strong>. Responde estas 9 preguntas para demostrar tu identidad.</p>
+
+    <div class="progress-bar"><div id="quiz-progress" class="progress-fill"></div></div>
+    <p id="question-counter" style="font-size: 0.8rem; color: var(--muted); margin-bottom: 6px;"></p>
+    <h3 id="question-text" style="font-size: 1.05rem; color: var(--text); font-family: 'Lora', serif;"></h3>
+
+    <div id="quiz-input-area"></div>
+    <div id="quiz-error" class="alert-box">Respuesta incorrecta. ¿Seguro que eres Luisana? Intenta de nuevo.</div>
+  </div>
+
+  <div id="screen-4" class="screen">
+    <span class="badge">Nivel 3 de 3</span>
+    <h2>La Última Ofrenda</h2>
+    <p>Has demostrado tu identidad, pero el guardián exige un tributo dulce antes de abrir el pergamino.</p>
+    <p>Prepara una <strong>Tarta Vasca</strong> eligiendo los ingredientes en el orden correcto del ritual:</p>
+
+    <div class="cauldron" id="cauldron-status">
+      El molde está vacío. Agrega el primer ingrediente...
+    </div>
+
+    <div class="ingredients-grid" id="ingredients-list"></div>
+    <div id="cook-error" class="alert-box">¡Ese ingrediente no va en este paso! La mezcla se arruinó. Vuelve a intentarlo.</div>
+  </div>
+
+  <div id="screen-5" class="screen">
+    <span class="badge">Misión Cumplida</span>
+Usa el código con precaución.
+El guardián acepta tu ofrenda. Toma, aquí tienes tu pista...
+📜 Pergamino Revelado
+"Dos patitos nadando van, uno detrás del otro sin mirar atrás. En la lotería me llaman así y después del veintiuno siempre vengo a ti. ¿Qué número soy?"
+⚠️ Guarda y ten muy presente esta respuesta... porque esto aún no termina y todavía falta.
+const PUZZLE_IMAGE = 'foto.jpg';
+function goToScreen(num) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById('screen-' + num).classList.add('active');
+if (num === 2) initPuzzle();
+if (num === 3) loadQuestion();
+if (num === 4) initCooking();
+}
+function choosePath(type) {
+const msg = document.getElementById('wrong-path-msg');
+if (type === 'wrong') {
+msg.style.display = 'block';
+} else {
+msg.style.display = 'none';
+goToScreen(1);
+}
+}
+let tiles =;
+let selectedTileIndex = null;
+function initPuzzle() {
+do {
+tiles.sort(() => Math.random() - 0.5);
+} while (isPuzzleSolved());
+renderPuzzle();
+}
+function renderPuzzle() {
+const board = document.getElementById('puzzle-board');
+board.innerHTML = '';
+tiles.forEach((pieceIndex, currentPos) => {
+const tile = document.createElement('div');
+tile.className = 'tile' + (selectedTileIndex === currentPos ? ' selected' : '');
+const row = Math.floor(pieceIndex / 3);
+const col = pieceIndex % 3;
+tile.style.backgroundImage = url('${PUZZLE_IMAGE}');
+tile.style.backgroundPosition = -${col * 80}px -${row * 100}px;
+tile.onclick = () => handleTileClick(currentPos);
+board.appendChild(tile);
+});
+}
+function handleTileClick(pos) {
+if (selectedTileIndex === null) {
+selectedTileIndex = pos;
+renderPuzzle();
+} else {
+const temp = tiles[selectedTileIndex];
+tiles[selectedTileIndex] = tiles[pos];
+tiles[pos] = temp;
+selectedTileIndex = null;
+renderPuzzle();
+if (isPuzzleSolved()) {
+document.getElementById('puzzle-status').innerText = '✨ ¡Recuerdo restaurado! Demostraste tu amor...';
+setTimeout(() => goToScreen(3), 1300);
+}
+}
+}
+function isPuzzleSolved() {
+return tiles.every((val, idx) => val === idx);
+}
+const questions = [
+{
+q: "1. ¿Qué cantante tienen en común que les gusta?",
+type: "text",
+answers: ["lil peep", "lilpeep"]
+},
+{
+q: "2. ¿Cuál fue la primera música que las identificó como 'pareja'?",
+type: "text",
+answers: ["bad habit"]
+},
+{
+q: "3. ¿Cuál es el color favorito de Noe?",
+type: "choice",
+options: ["Morado", "Lila", "Negro"],
+answers: ["morado", "lila", "negro"]
+},
+{
+q: "4. ¿Cuál fue el primer apodo que tuvieron inconscientemente?",
+type: "text",
+answers: ["mi cielo", "micielo"]
+},
+{
+q: "5. ¿Cuál es la comida favorita de Noe actualmente?",
+type: "text",
+answers: ["hamburguesas", "hamburguesa", "smash", "lasana", "lasaña", "patacones", "patacon", "bolon", "bolones"]
+},
+{
+q: "6. ¿Cuál es el animal simbólico que tienen entre las dos?",
+type: "text",
+answers: ["foca", "foquita", "la foca", "una foca"]
+},
+{
+q: "7. ¿Cuál es la canción que le has dedicado a Noe y ella la considera sagrada?",
+type: "text",
+answers: ["hasta donde te quiero"]
+},
+{
+q: "8. ¿Qué quería estudiar Noe desde un inicio?",
+type: "text",
+answers: ["psicologia", "psicología"]
+},
+{
+q: "9. ¿Cuál es el lenguaje del amor de Noe?",
+type: "text",
+answers: ["regalos", "cocinar", "los regalos", "regalos o cocinar"]
+}
+];
+let currentQ = 0;
+function normalize(str) {
+return str
+.toLowerCase()
+.trim()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g, "");
+}
+function loadQuestion() {
+const qObj = questions[currentQ];
+document.getElementById('quiz-error').style.display = 'none';
+document.getElementById('question-counter').innerText = Pregunta ${currentQ + 1} de ${questions.length};
+document.getElementById('quiz-progress').style.width = ${(currentQ / questions.length) * 100}%;
+document.getElementById('question-text').innerText = qObj.q;
+const area = document.getElementById('quiz-input-area');
+area.innerHTML = '';
+if (qObj.type === 'choice') {
+qObj.options.forEach(opt => {
+const btn = document.createElement('button');
+btn.className = 'btn';
+btn.innerText = opt;
+btn.onclick = () => checkAnswer(opt);
+area.appendChild(btn);
+});
+} else {
+const input = document.createElement('input');
+input.type = 'text';
+input.className = 'input-box';
+input.placeholder = 'Escribe tu respuesta aquí...';
+input.id = 'answer-input';
+input.onkeypress = (e) => { if (e.key === 'Enter') checkAnswer(input.value); };
+const btn = document.createElement('button');
+btn.className = 'btn btn-gold';
+btn.innerText = 'Confirmar Respuesta';
+btn.onclick = () => checkAnswer(input.value);
+area.appendChild(input);
+area.appendChild(btn);
+setTimeout(() => input.focus(), 100);
+}
+}
+function checkAnswer(userVal) {
+const clean = normalize(userVal);
+const validAnswers = questions[currentQ].answers.map(a => normalize(a));
+if (validAnswers.includes(clean)) {
+currentQ++;
+if (currentQ < questions.length) {
+loadQuestion();
+} else {
+document.getElementById('quiz-progress').style.width = '100%';
+setTimeout(() => goToScreen(4), 500);
+}
+} else {
+document.getElementById('quiz-error').style.display = 'block';
+}
+}
+const recipeSteps = [
+{ id: 1, label: "🧀 Queso crema" },
+{ id: 2, label: "🍬 Azúcar" },
+{ id: 3, label: "🥚 Huevos" },
+{ id: 4, label: "🥛 Nata líquida" },
+{ id: 5, label: "🌾 Un toque de harina" },
+{ id: 6, label: "🔥 Hornear hasta dorar" }
+];
+let currentStep = 0;
+function initCooking() {
+currentStep = 0;
+document.getElementById('cook-error').style.display = 'none';
+document.getElementById('cauldron-status').innerText = "El molde está vacío. Agrega el primer ingrediente base...";
+const shuffled = [...recipeSteps].sort(() => Math.random() - 0.5);
+const grid = document.getElementById('ingredients-list');
+grid.innerHTML = '';
+shuffled.forEach(item => {
+const btn = document.createElement('button');
+btn.className = 'ing-btn';
+btn.innerText = item.label;
+btn.id = 'ing-' + item.id;
+btn.onclick = () => addIngredient(item.id, item.label, btn);
+grid.appendChild(btn);
+});
+}
+function addIngredient(id, label, btn) {
+const err = document.getElementById('cook-error');
+if (id === currentStep + 1) {
+err.style.display = 'none';
+btn.classList.add('used');
+currentStep++;
+document.getElementById('cauldron-status').innerText = Paso ${currentStep}/6 completado: ${label} añadido.;
+if (currentStep === recipeSteps.length) {
+document.getElementById('cauldron-status').innerText = "🥧 ¡Tarta Vasca perfecta y doradita! El guardián está satisfecho...";
+setTimeout(() => goToScreen(5), 1500);
+}
+} else {
+err.style.display = 'block';
+setTimeout(() => initCooking(), 1400);
+}
+}
+</script>
+</body>
+</html>
+
